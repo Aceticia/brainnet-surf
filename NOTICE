@@ -1,0 +1,24 @@
+brainnet-surf
+=============
+
+This package is a trimmed, self-contained FORK that vendors and modifies two upstream
+projects, both licensed GPL-3.0:
+
+  * brainnet   — https://github.com/simnibs/brainnet  (TopoFit cortical surface models +
+                 pretrained weights, from the v0.2 release). Vendored under `src/brainnet`.
+  * brainsynth — https://github.com/simnibs/brainsynth  (commit daaa07b7c; the image
+                 preprocessing / Synthesizer used at prediction time). Vendored under `src/brainsynth`.
+
+Modifications made in this fork:
+  * Removed the `cortech` (CGAL/meson C++) dependency, which upstream uses ONLY to write the
+    output surface. Replaced by a minimal CGAL-free `cortech` stub (`src/cortech`) whose
+    `Surface.save()` writes a FreeSurfer geometry file (+ an .npz). No CGAL / Kaolin / CUDA
+    needed for inference.
+  * Pinned to the brainsynth commit compatible with the brainnet v0.2 wheel (upstream main drifted).
+  * Trimmed code not on the TopoFit surface-prediction path (training, evaluation, unused
+    networks / config presets, and the brainsynth "generate" subset).
+  * Added a small CLI (`src/brainnet_surf`) with robust arg handling, CPU thread / inference-mode
+    defaults, and an opt-in U-Net `--compile` with a persistent inductor cache.
+
+As a derivative of GPL-3.0 software, this fork is distributed under GPL-3.0-or-later. See LICENSE.
+Pretrained model weights are redistributed from the brainnet v0.2 release.
